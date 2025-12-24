@@ -1,7 +1,7 @@
 package xu_mod.rich_translatable_text.Text;
 
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 public interface RichTextLanguageInterface {
-    Text richTranslatableText$GetText(String key);
+    Component richTranslatableText$GetText(String key);
 }
