@@ -104,7 +104,7 @@ public class TranslationStorageMixin implements RichTextLanguageInterface {
             JsonElement Value = entry.getValue();
             if (GsonHelper.isStringValue(Value)) {
                 String string = Language.UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(Value, (String) entry.getKey())).replaceAll("%$1s");
-                entryConsumer.accept((String) entry.getKey(), Component.of(string));
+                entryConsumer.accept((String) entry.getKey(), Component.nullToEmpty(string));
             }
             else {
                 MutableComponent mutableText = Component.Serializer.fromJson(Value);
