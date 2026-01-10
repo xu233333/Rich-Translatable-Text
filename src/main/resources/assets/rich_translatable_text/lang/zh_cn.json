@@ -1,3 +1,4 @@
 {
-  "text.rich_translatable_text.test_lang": "这是一个测试文本 (原版Lang)"
+  "text.rich_translatable_text.test_lang_A": "这是一个测试文本 (原版Lang)",
+  "text.rich_translatable_text.test_lang_B": "这是一个测试文本 (原版Lang) %s"
 }

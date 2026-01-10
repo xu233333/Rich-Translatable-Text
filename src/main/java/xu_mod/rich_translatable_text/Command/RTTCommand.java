@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.text.Text;
 
 
 public class RTTCommand {
@@ -18,7 +19,8 @@ public class RTTCommand {
     }
 
     private static int LogTestText(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-        commandContext.getSource().sendSystemMessage(Component.translatable("text.rich_translatable_text.test_lang"));
+        commandContext.getSource().sendSystemMessage(Text.translatable("text.rich_translatable_text.test_lang_A"));
+        commandContext.getSource().sendSystemMessage(Text.translatable("text.rich_translatable_text.test_lang_B", "test"));
         return 1;
     }
 
