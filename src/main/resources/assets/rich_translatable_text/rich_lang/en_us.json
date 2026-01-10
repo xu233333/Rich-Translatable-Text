@@ -1,5 +1,6 @@
 {
-  "text.rich_translatable_text.test_lang": [
+  "text.rich_translatable_text.test_lang_A": [
     {"text": "This Is A Test Text", "color": "#0000FF"}, {"text": "(Mod Lang)", "color": "#00FF00"}
-  ]
+  ],
+  "text.rich_translatable_text.test_lang_B": "This Is A Test Text (Mod Lang) %s"
 }

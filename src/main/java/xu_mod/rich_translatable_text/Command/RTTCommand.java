@@ -19,7 +19,8 @@ public class RTTCommand {
     }
 
     private static int LogTestText(CommandContext<ServerCommandSource> commandContext) throws CommandSyntaxException {
-        commandContext.getSource().sendMessage(Text.translatable("text.rich_translatable_text.test_lang"));
+        commandContext.getSource().sendMessage(Text.translatable("text.rich_translatable_text.test_lang_A"));
+        commandContext.getSource().sendMessage(Text.translatable("text.rich_translatable_text.test_lang_B", "test"));
         return 1;
     }
 

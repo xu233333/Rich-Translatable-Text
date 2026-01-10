@@ -1,5 +1,6 @@
 {
-  "text.rich_translatable_text.test_lang": [
+  "text.rich_translatable_text.test_lang_A": [
     {"text": "这是一个测试文本", "color": "#0000FF"}, {"text": "(模组Lang)", "color": "#00FF00"}
-  ]
+  ],
+  "text.rich_translatable_text.test_lang_B": "这是一个测试文本 (模组Lang) %s"
 }
