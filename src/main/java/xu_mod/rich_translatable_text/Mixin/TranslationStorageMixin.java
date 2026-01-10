@@ -29,19 +29,42 @@ import java.util.function.BiConsumer;
 @Mixin(ClientLanguage.class)
 public class TranslationStorageMixin implements RichTextLanguageInterface {
     @Unique
+    private static Map<String, Boolean> richTranslatableText$RTIsStringType_Building;
+    @Unique
     private static Map<String, Component> richTranslatableText$RichTranslations_Building;
     @Unique
+    private static Map<String, String> richTranslatableText$RTStringData_Building;
+
+    @Unique
+    public Map<String, Boolean> richTranslatableText$RTIsStringType;
+    @Unique
     private Map<String, Component> richTranslatableText$RichTranslations;
+    @Unique
+    private Map<String, String> richTranslatableText$RTStringData;
+
+    @Override
+    public Boolean richTranslatableText$IsBaseText(String key) {
+        return richTranslatableText$RTIsStringType.getOrDefault(key, true);
+    }
 
     @Override
     public Component richTranslatableText$GetText(String key) {
         return this.richTranslatableText$RichTranslations.get(key);
     }
 
+    @Override
+    public String richTranslatableText$GetBaseText(String key) {
+        return richTranslatableText$RTStringData.get(key);
+    }
+
     @Inject(method = "<init>", at = @At("TAIL"))
     private void richTranslatableText$oninit(Map translations, boolean rightToLeft, CallbackInfo ci) {
+        this.richTranslatableText$RTIsStringType = richTranslatableText$RTIsStringType_Building;
         this.richTranslatableText$RichTranslations = richTranslatableText$RichTranslations_Building;
+        this.richTranslatableText$RTStringData = richTranslatableText$RTStringData_Building;
+        richTranslatableText$RTIsStringType_Building = null;
         richTranslatableText$RichTranslations_Building = null;
+        richTranslatableText$RTStringData_Building = null;
     }
 
     @Inject(method = "loadFrom", at = @At("HEAD"))
@@ -51,13 +74,15 @@ public class TranslationStorageMixin implements RichTextLanguageInterface {
 
     @Unique
     private static void richTranslatableText$loadRichLang(ResourceManager resourceManager, List<String> definitions, boolean rightToLeft) {
+        richTranslatableText$RTIsStringType_Building = new HashMap<>();
         richTranslatableText$RichTranslations_Building = new HashMap<>();
+        richTranslatableText$RTStringData_Building = new HashMap<>();
         for (String Lang : definitions) {
             String RichLangPath = String.format(Locale.ROOT, "rich_lang/%s.json", Lang);
             for (String NameSpace : resourceManager.getNamespaces()) {
                 try {
                     ResourceLocation identifier = new ResourceLocation(NameSpace, RichLangPath);
-                    richTranslatableText$loadRichLang(Lang, resourceManager.getResourceStack(identifier), richTranslatableText$RichTranslations_Building);
+                    richTranslatableText$loadRichLang(Lang, resourceManager.getResourceStack(identifier), richTranslatableText$RTIsStringType_Building, richTranslatableText$RichTranslations_Building, richTranslatableText$RTStringData_Building);
                 } catch (Exception exception) {
                     RichTranslatableText.LOGGER.warn("Skipped rich language file: {}:{} ({})", new Object[]{NameSpace, RichLangPath, exception.toString()});
                 }
@@ -66,15 +91,17 @@ public class TranslationStorageMixin implements RichTextLanguageInterface {
     }
 
     @Unique
-    private static void richTranslatableText$loadRichLang(String langCode, List<Resource> resourceRefs, Map<String, Component> translations) {
+    private static void richTranslatableText$loadRichLang(String langCode, List<Resource> resourceRefs, Map<String, Boolean> isStringLikeTranslationsReg, Map<String, Component> translations, Map<String, String> stringLikeTranslations) {
 
         for (Resource resource : resourceRefs) {
             try {
                 InputStream inputStream = resource.open();
 
                 try {
+                    Objects.requireNonNull(isStringLikeTranslationsReg);
                     Objects.requireNonNull(translations);
-                    richTranslatableText$loadText(inputStream, translations::put);
+                    Objects.requireNonNull(stringLikeTranslations);
+                    richTranslatableText$loadText(inputStream, isStringLikeTranslationsReg::put, translations::put, stringLikeTranslations::put);
                 } catch (Throwable exception) {
                     if (inputStream != null) {
                         try {
@@ -96,7 +123,7 @@ public class TranslationStorageMixin implements RichTextLanguageInterface {
     }
 
     @Unique
-    private static void richTranslatableText$loadText(InputStream inputStream, BiConsumer<String, Component> entryConsumer) {
+    private static void richTranslatableText$loadText(InputStream inputStream, BiConsumer<String, Boolean> isBaseEntryConsumer, BiConsumer<String, Component> richEntryConsumer, BiConsumer<String, String> baseEntryConsumer) {
         JsonObject jsonObject = (JsonObject)Language.GSON.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonObject.class);
 
         for (Map.Entry<String, JsonElement> stringJsonElementEntry : jsonObject.entrySet()) {
@@ -104,11 +131,13 @@ public class TranslationStorageMixin implements RichTextLanguageInterface {
             JsonElement Value = entry.getValue();
             if (GsonHelper.isStringValue(Value)) {
                 String string = Language.UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(Value, (String) entry.getKey())).replaceAll("%$1s");
-                entryConsumer.accept((String) entry.getKey(), Component.nullToEmpty(string));
+                baseEntryConsumer.accept((String) entry.getKey(), string);
+                isBaseEntryConsumer.accept((String) entry.getKey(), true);
             }
             else {
                 MutableComponent mutableText = Component.Serializer.fromJson(Value);
-                entryConsumer.accept((String) entry.getKey(), mutableText);
+                richEntryConsumer.accept((String) entry.getKey(), mutableText);
+                isBaseEntryConsumer.accept((String) entry.getKey(), false);
             }
         }
     }
